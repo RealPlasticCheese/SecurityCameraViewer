@@ -198,6 +198,20 @@ internal static class CameraRetryTests
         var source = new FailedVideoSource();
         var hub = new LiveMediaHub(source);
         await using var subscription = hub.Subscribe(settings, "", 1, null);
+        using (var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
+        {
+            LiveMediaPacket? retry = null;
+            await foreach (var packet in subscription.ReadAllAsync(deadline.Token))
+            {
+                if (packet.Status == "retrying")
+                {
+                    retry = packet;
+                    break;
+                }
+            }
+            Check(retry?.Message == "Camera unavailable. Retrying…",
+                "Encoded video reports that the camera is unavailable when the source fails");
+        }
         await UntilAsync(() => source.Attempts.Count >= 3);
         CheckIntervals(source.Attempts, "Encoded video");
         await hub.StopAsync().WaitAsync(TimeSpan.FromSeconds(2));
