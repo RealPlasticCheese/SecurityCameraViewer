@@ -451,7 +451,7 @@ public sealed class LiveMediaHub(ILiveMediaSource source, LiveMediaOptions? opti
 
                     availability?.StreamEnded();
                     PublishState(availability is not null && received ? "waiting" : "retrying",
-                        availability is not null && received ? "Waiting for camera activity." : "Live sound unavailable. Retrying…");
+                        availability is not null && received ? "Waiting for camera activity." : "Camera unavailable. Retrying…");
                     if (availability is null)
                     {
                         recovery.Failed(clock.Elapsed);
